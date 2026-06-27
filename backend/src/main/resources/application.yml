@@ -19,3 +19,6 @@ server:
 app:
   scheduler:
     tracking-check-fixed-rate-ms: ${TRACKING_CHECK_FIXED_RATE_MS:60000}
+  playwright:
+    headless: ${PLAYWRIGHT_HEADLESS:true}
+    timeout-ms: ${PLAYWRIGHT_TIMEOUT_MS:15000}

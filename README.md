@@ -96,3 +96,32 @@ com.adity.movietickets
 ```
 
 
+
+## Ticket Provider Examples
+
+Use `ticketProvider` when creating or updating a tracking record:
+
+```json
+{
+  "movieName": "Peddi",
+  "location": "Vijayawada",
+  "ticketProvider": "BOOKMYSHOW",
+  "preferredTheatre": "PVP",
+  "preferredShowTime": "Evening",
+  "preferredSeats": "F7,F8"
+}
+```
+
+Supported providers:
+
+```text
+BOOKMYSHOW
+DISTRICT
+```
+
+Playwright configuration:
+
+```text
+PLAYWRIGHT_HEADLESS=true
+PLAYWRIGHT_TIMEOUT_MS=15000
+```

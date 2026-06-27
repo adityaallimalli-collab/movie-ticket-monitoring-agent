@@ -1,5 +1,6 @@
 package com.adity.movietickets.entity;
 
+import com.adity.movietickets.enums.TicketProvider;
 import com.adity.movietickets.enums.TrackingStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,6 +35,10 @@ public class MovieTracking {
     @Column(nullable = false)
     private String location;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ticket_provider")
+    private TicketProvider ticketProvider = TicketProvider.BOOKMYSHOW;
+
     @Column(name = "preferred_theatre")
     private String preferredTheatre;
 
@@ -67,11 +72,17 @@ public class MovieTracking {
         LocalDateTime now = LocalDateTime.now();
         createdAt = now;
         updatedAt = now;
+        if (ticketProvider == null) {
+            ticketProvider = TicketProvider.BOOKMYSHOW;
+        }
     }
 
     @PreUpdate
     void preUpdate() {
         updatedAt = LocalDateTime.now();
+        if (ticketProvider == null) {
+            ticketProvider = TicketProvider.BOOKMYSHOW;
+        }
     }
 
     public Long getId() {
@@ -100,6 +111,14 @@ public class MovieTracking {
 
     public void setLocation(String location) {
         this.location = location;
+    }
+
+    public TicketProvider getTicketProvider() {
+        return ticketProvider;
+    }
+
+    public void setTicketProvider(TicketProvider ticketProvider) {
+        this.ticketProvider = ticketProvider;
     }
 
     public String getPreferredTheatre() {
@@ -166,3 +185,4 @@ public class MovieTracking {
         return updatedAt;
     }
 }
+

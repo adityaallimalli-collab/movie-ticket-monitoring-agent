@@ -1,6 +1,7 @@
 package com.adity.movietickets.dto;
 
 import com.adity.movietickets.entity.MovieTracking;
+import com.adity.movietickets.enums.TicketProvider;
 import com.adity.movietickets.enums.TrackingStatus;
 import java.time.LocalDateTime;
 
@@ -8,6 +9,7 @@ public record MovieTrackingResponse(
         Long id,
         String movieName,
         String location,
+        TicketProvider ticketProvider,
         String preferredTheatre,
         String preferredShowTime,
         String preferredSeats,
@@ -24,6 +26,7 @@ public record MovieTrackingResponse(
                 tracking.getId(),
                 tracking.getMovieName(),
                 tracking.getLocation(),
+                tracking.getTicketProvider(),
                 tracking.getPreferredTheatre(),
                 tracking.getPreferredShowTime(),
                 tracking.getPreferredSeats(),

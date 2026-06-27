@@ -150,6 +150,7 @@ Use Playwright Java to inspect the booking website and detect whether tickets ar
 Work:
 
 - Add Playwright Java dependency.
+- Add provider support for BookMyShow and District. Ticket provider support added.
 - Create a real checker implementation.
 - Open the booking website.
 - Search by movie name and location.
@@ -286,13 +287,10 @@ Expected result:
 
 ## 9. Immediate Next Step
 
-Start Milestone 2:
+Start Milestone 4:
 
-1. Add a `TicketAvailabilityChecker` interface.
-2. Add a fake checker implementation.
-3. Update the scheduler to call the checker.
-4. Store check results on the tracking record.
-5. Test the scheduler flow before adding Playwright.
-
-
-
+1. Add Telegram bot configuration.
+2. Create notification service.
+3. Send Telegram message when tickets are found.
+4. Save notification logs.
+5. Prevent duplicate notifications for the same found tracking.

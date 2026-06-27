@@ -6,6 +6,7 @@ import com.adity.movietickets.dto.MovieTrackingRequest;
 import com.adity.movietickets.dto.MovieTrackingResponse;
 import com.adity.movietickets.entity.MovieTracking;
 import com.adity.movietickets.entity.TrackingCheckLog;
+import com.adity.movietickets.enums.TicketProvider;
 import com.adity.movietickets.enums.TrackingCheckStatus;
 import com.adity.movietickets.enums.TrackingStatus;
 import com.adity.movietickets.exception.TrackingNotFoundException;
@@ -169,8 +170,12 @@ public class MovieTrackingService {
     private void applyRequest(MovieTracking tracking, MovieTrackingRequest request) {
         tracking.setMovieName(request.movieName());
         tracking.setLocation(request.location());
+        tracking.setTicketProvider(request.ticketProvider() == null ? TicketProvider.BOOKMYSHOW : request.ticketProvider());
         tracking.setPreferredTheatre(request.preferredTheatre());
         tracking.setPreferredShowTime(request.preferredShowTime());
         tracking.setPreferredSeats(request.preferredSeats());
     }
 }
+
+
+

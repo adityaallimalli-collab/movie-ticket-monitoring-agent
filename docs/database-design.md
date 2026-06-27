@@ -25,6 +25,7 @@ Stores one movie monitoring preference.
 | user_id | BIGINT | FK to users |
 | movie_name | VARCHAR | Movie to track |
 | location | VARCHAR | City or location |
+| ticket_provider | VARCHAR | BOOKMYSHOW, DISTRICT |
 | preferred_theatre | VARCHAR | Optional preferred theatre |
 | preferred_show_time | VARCHAR | Optional show time preference |
 | preferred_seats | VARCHAR | Optional comma-separated seats |
@@ -61,3 +62,4 @@ Stores every scheduler check attempt for a tracking record.
 | booking_url | TEXT | Booking URL if available |
 | message | TEXT | Human-readable result message |
 | error_message | TEXT | Error details if the check failed |
+
