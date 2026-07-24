@@ -23,7 +23,7 @@ public class DistrictTicketAvailabilityChecker implements ProviderTicketAvailabi
 
     public DistrictTicketAvailabilityChecker(
             @Value("${app.playwright.headless:true}") boolean headless,
-            @Value("${app.playwright.timeout-ms:15000}") double timeoutMs
+            @Value("${app.playwright.timeout-ms:30000}") double timeoutMs
     ) {
         this.headless = headless;
         this.timeoutMs = timeoutMs;
@@ -59,7 +59,7 @@ public class DistrictTicketAvailabilityChecker implements ProviderTicketAvailabi
 
             // Wait for movie card elements to render/hydrate
             try {
-                page.locator("a[href*='/movie']").first().waitFor(new Locator.WaitForOptions().setTimeout(6000));
+                page.locator("a[href*='/movie']").first().waitFor(new Locator.WaitForOptions().setTimeout(timeoutMs));
             } catch (Exception e) {
                 // Ignore
             }

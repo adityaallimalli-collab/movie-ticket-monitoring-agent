@@ -26,7 +26,7 @@ public class BookMyShowTicketAvailabilityChecker implements ProviderTicketAvaila
 
     public BookMyShowTicketAvailabilityChecker(
             @Value("${app.playwright.headless:true}") boolean headless,
-            @Value("${app.playwright.timeout-ms:15000}") double timeoutMs
+            @Value("${app.playwright.timeout-ms:30000}") double timeoutMs
     ) {
         this.headless = headless;
         this.timeoutMs = timeoutMs;
@@ -60,12 +60,12 @@ public class BookMyShowTicketAvailabilityChecker implements ProviderTicketAvaila
             
             // 1. Navigate to explore movies page
             page.navigate(url, new Page.NavigateOptions()
-                    .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
-                    .setTimeout(timeoutMs));
+                     .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
+                     .setTimeout(timeoutMs));
 
             // Wait for movie card elements to render/hydrate on the page
             try {
-                page.locator("a[href*='/movies/']").first().waitFor(new Locator.WaitForOptions().setTimeout(6000));
+                page.locator("a[href*='/movies/']").first().waitFor(new Locator.WaitForOptions().setTimeout(timeoutMs));
             } catch (Exception e) {
                 // Ignore timeout, proceed with reading whatever content loaded
             }
