@@ -225,7 +225,7 @@ Expected result:
 
 ### Milestone 7: Smart Booking Preferences
 
-Status: Future
+Status: Completed
 
 Goal:
 
@@ -244,7 +244,7 @@ Expected result:
 
 ### Milestone 8: AI Layer
 
-Status: Future
+Status: Completed
 
 Goal:
 
@@ -285,12 +285,3 @@ Expected result:
 - Login and payment automation would create security and reliability risks, so they are out of scope.
 - Duplicate notifications must be handled carefully.
 
-## 9. Immediate Next Step
-
-Start Milestone 4:
-
-1. Add Telegram bot configuration.
-2. Create notification service.
-3. Send Telegram message when tickets are found.
-4. Save notification logs.
-5. Prevent duplicate notifications for the same found tracking.

@@ -61,6 +61,12 @@ public class MovieTracking {
     @Column(name = "last_error", columnDefinition = "TEXT")
     private String lastError;
 
+    @Column(name = "check_interval_seconds", nullable = false)
+    private Integer checkIntervalSeconds = 300;
+
+    @Column(name = "consecutive_failures", nullable = false)
+    private Integer consecutiveFailures = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -75,6 +81,12 @@ public class MovieTracking {
         if (ticketProvider == null) {
             ticketProvider = TicketProvider.BOOKMYSHOW;
         }
+        if (checkIntervalSeconds == null) {
+            checkIntervalSeconds = 300;
+        }
+        if (consecutiveFailures == null) {
+            consecutiveFailures = 0;
+        }
     }
 
     @PreUpdate
@@ -82,6 +94,12 @@ public class MovieTracking {
         updatedAt = LocalDateTime.now();
         if (ticketProvider == null) {
             ticketProvider = TicketProvider.BOOKMYSHOW;
+        }
+        if (checkIntervalSeconds == null) {
+            checkIntervalSeconds = 300;
+        }
+        if (consecutiveFailures == null) {
+            consecutiveFailures = 0;
         }
     }
 
@@ -184,5 +202,23 @@ public class MovieTracking {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public Integer getCheckIntervalSeconds() {
+        return checkIntervalSeconds;
+    }
+
+    public void setCheckIntervalSeconds(Integer checkIntervalSeconds) {
+        this.checkIntervalSeconds = checkIntervalSeconds;
+    }
+
+    public Integer getConsecutiveFailures() {
+        return consecutiveFailures;
+    }
+
+    public void setConsecutiveFailures(Integer consecutiveFailures) {
+        this.consecutiveFailures = consecutiveFailures;
+    }
+
+
 }
 

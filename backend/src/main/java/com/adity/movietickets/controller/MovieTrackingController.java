@@ -1,5 +1,6 @@
 package com.adity.movietickets.controller;
 
+import com.adity.movietickets.dto.AiPromptRequest;
 import com.adity.movietickets.dto.MovieTrackingRequest;
 import com.adity.movietickets.dto.MovieTrackingResponse;
 import com.adity.movietickets.service.MovieTrackingService;
@@ -35,6 +36,19 @@ public class MovieTrackingController {
                 .body(response);
     }
 
+    @PostMapping("/ai-parse")
+    MovieTrackingRequest parseAiPrompt(@Valid @RequestBody AiPromptRequest promptRequest) {
+        return movieTrackingService.parsePrompt(promptRequest);
+    }
+
+    @PostMapping("/ai-create")
+    ResponseEntity<MovieTrackingResponse> createFromAiPrompt(@Valid @RequestBody AiPromptRequest promptRequest) {
+        MovieTrackingResponse response = movieTrackingService.createFromPrompt(promptRequest);
+        return ResponseEntity
+                .created(URI.create("/api/trackings/" + response.id()))
+                .body(response);
+    }
+
     @GetMapping
     List<MovieTrackingResponse> findAll() {
         return movieTrackingService.findAll();
@@ -58,6 +72,11 @@ public class MovieTrackingController {
     @PatchMapping("/{id}/resume")
     MovieTrackingResponse resume(@PathVariable Long id) {
         return movieTrackingService.resume(id);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    MovieTrackingResponse cancel(@PathVariable Long id) {
+        return movieTrackingService.cancel(id);
     }
 
     @DeleteMapping("/{id}")

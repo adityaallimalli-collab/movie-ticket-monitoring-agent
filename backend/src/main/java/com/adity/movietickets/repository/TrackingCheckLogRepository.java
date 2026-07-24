@@ -8,5 +8,7 @@ public interface TrackingCheckLogRepository extends JpaRepository<TrackingCheckL
 
     List<TrackingCheckLog> findByTrackingIdOrderByCheckedAtDesc(Long trackingId);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
     void deleteByTrackingId(Long trackingId);
 }

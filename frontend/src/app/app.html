@@ -1,0 +1,431 @@
+<div class="dashboard-container">
+  <!-- Toast Alert -->
+  <div *ngIf="uiAlert()" class="toast-alert" [ngClass]="uiAlert()?.type">
+    <span class="icon">{{ uiAlert()?.type === 'success' ? '✓' : '⚠️' }}</span>
+    <span class="message">{{ uiAlert()?.message }}</span>
+  </div>
+
+  <ng-container *ngIf="authService.isLoggedIn(); else loginView">
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">🍿</span>
+        <h1>Movie Ticket Monitoring Agent</h1>
+      </div>
+
+      <!-- Actions panel -->
+      <div class="api-panel">
+        <button class="btn btn-outline" (click)="openProfileModal()">👤 Profile</button>
+        <button class="btn btn-primary" (click)="openAddModal()">+ Add Movie</button>
+        <button class="btn btn-icon" (click)="refreshAll()" title="Refresh All Data">↻</button>
+        <button class="btn btn-outline danger" (click)="logout()">Sign Out</button>
+      </div>
+    </header>
+
+  <!-- AI Quick Add Bar -->
+  <div class="ai-prompt-bar">
+    <span class="ai-icon">✨</span>
+    <input type="text" 
+           [(ngModel)]="aiPrompt" 
+           (keyup.enter)="createFromAiPrompt()" 
+           placeholder="✨ Quick Add: e.g. Track Coolie in Vijayawada, evening show at PVP Square" 
+           class="ai-prompt-input">
+    <button class="btn btn-ai" (click)="createFromAiPrompt()">✨ Add with AI</button>
+  </div>
+
+  <!-- Main Grid Content -->
+  <main class="dashboard-main">
+    
+    <!-- Left Column: Active Movie Cards -->
+    <section class="movies-section">
+      <div class="section-header">
+        <h2>Monitored Movie Tickets</h2>
+        <span class="count-badge">{{ trackings().length }} tracked</span>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="trackings().length === 0" class="empty-state-card">
+        <span class="empty-icon">🎫</span>
+        <h3>No Movies Tracked Yet</h3>
+        <p>Click the "+ Add Movie" button above to start monitoring ticket availability for your favorite theaters!</p>
+        <button class="btn btn-primary" (click)="openAddModal()">Add Your First Movie</button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="cards-grid" *ngIf="trackings().length > 0">
+        <div *ngFor="let t of trackings()" class="movie-card" [ngClass]="t.status.toLowerCase()">
+          <!-- Card Header -->
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3 class="movie-title">{{ t.movieName }}</h3>
+              <div class="badge-group">
+                <span class="badge badge-provider">{{ t.ticketProvider }}</span>
+                <span class="badge badge-location">📍 {{ t.location }}</span>
+              </div>
+            </div>
+            <span class="status-badge" [ngClass]="t.status.toLowerCase()">{{ t.status }}</span>
+          </div>
+
+          <!-- Preferences / Fields Summary -->
+          <div class="card-body">
+            <div class="preference-details">
+              <div class="detail-row" *ngIf="t.preferredTheatre">
+                <span class="label">Theatre:</span>
+                <span class="value">{{ t.preferredTheatre }}</span>
+              </div>
+              <div class="detail-row" *ngIf="t.preferredShowTime">
+                <span class="label">Showtime:</span>
+                <span class="value">{{ t.preferredShowTime }}</span>
+              </div>
+              <div class="detail-row" *ngIf="t.preferredSeats">
+                <span class="label">Seats:</span>
+                <span class="value">{{ t.preferredSeats }}</span>
+              </div>
+
+              <div class="detail-row">
+                <span class="label">Interval:</span>
+                <span class="value">Every {{ t.checkIntervalSeconds }}s</span>
+              </div>
+            </div>
+
+            <!-- Booking link if tickets found -->
+            <div *ngIf="t.status === 'FOUND' && t.bookingUrl" class="booking-link-box">
+              <span class="booking-tag">🎟️ TICKETS OPEN!</span>
+              <a [href]="t.bookingUrl" target="_blank" class="btn btn-success-action">Go to Booking Link</a>
+            </div>
+
+            <!-- Failures Retry Warnings -->
+            <div *ngIf="t.consecutiveFailures > 0 && t.status === 'ACTIVE'" class="warning-box">
+              <span class="warning-tag">⚠️ Scraper issues: retry {{ t.consecutiveFailures }}/3</span>
+              <div class="error-msg" [title]="t.lastError || ''">{{ t.lastError }}</div>
+            </div>
+
+            <!-- Permanent Failure Pause Box -->
+            <div *ngIf="t.status === 'PAUSED' && t.consecutiveFailures >= 3" class="error-box">
+              <span class="error-tag">🚫 SUSPENDED ON FAILURE</span>
+              <div class="error-msg">{{ t.lastError }}</div>
+            </div>
+          </div>
+
+          <!-- Card Footer Metadata -->
+          <div class="card-meta">
+            <span class="last-checked">Checked: {{ t.lastCheckedAt ? (t.lastCheckedAt | date:'mediumTime') : 'Never' }}</span>
+          </div>
+
+          <!-- Card Actions Row -->
+          <div class="card-actions">
+            <!-- If Cancel Confirmation pending -->
+            <ng-container *ngIf="pendingCancelId() === t.id">
+              <span class="confirm-text">Cancel check?</span>
+              <button class="btn btn-card-action btn-confirm-yes" (click)="cancelTracking(t.id)">Yes</button>
+              <button class="btn btn-card-action btn-confirm-no" (click)="clearConfirmations()">No</button>
+            </ng-container>
+
+            <!-- If Delete Confirmation pending -->
+            <ng-container *ngIf="pendingDeleteId() === t.id">
+              <span class="confirm-text danger">Purge record?</span>
+              <button class="btn btn-card-action btn-confirm-yes danger" (click)="deleteTracking(t.id)">Delete</button>
+              <button class="btn btn-card-action btn-confirm-no" (click)="clearConfirmations()">No</button>
+            </ng-container>
+
+            <!-- Standard Actions -->
+            <ng-container *ngIf="pendingCancelId() !== t.id && pendingDeleteId() !== t.id">
+              <!-- Pause Action -->
+              <button *ngIf="t.status === 'ACTIVE'" 
+                      class="btn btn-card-action btn-pause" 
+                      (click)="pauseTracking(t.id)">Pause</button>
+              
+              <!-- Resume Action -->
+              <button *ngIf="t.status === 'PAUSED' || t.status === 'CANCELLED'" 
+                      class="btn btn-card-action btn-resume" 
+                      (click)="resumeTracking(t.id)">Resume</button>
+
+              <!-- Edit Action -->
+              <button class="btn btn-card-action btn-edit" 
+                      (click)="openEditModal(t)">Edit</button>
+
+              <!-- Soft Cancel Action -->
+              <button *ngIf="t.status === 'ACTIVE' || t.status === 'PAUSED'" 
+                      class="btn btn-card-action btn-cancel" 
+                      (click)="confirmCancel(t.id)">Cancel</button>
+
+              <!-- Delete Action -->
+              <button class="btn btn-card-action btn-delete" 
+                      (click)="confirmDelete(t.id)">Delete</button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Audit Logs Viewport -->
+    <section class="audit-section">
+      <div class="section-header">
+        <h2>System Audits & Console</h2>
+        <div class="tab-buttons">
+          <button class="tab-btn" 
+                  [ngClass]="{active: activeTab() === 'checks'}" 
+                  (click)="activeTab.set('checks')">Checks ({{ checks().length }})</button>
+          <button class="tab-btn" 
+                  [ngClass]="{active: activeTab() === 'notifications'}" 
+                  (click)="activeTab.set('notifications')">Telegram Alerts ({{ notifications().length }})</button>
+        </div>
+      </div>
+
+      <!-- Logs Body -->
+      <div class="audit-log-container">
+        <!-- Checking logs tab -->
+        <div *ngIf="activeTab() === 'checks'" class="logs-pane">
+          <div *ngIf="checks().length === 0" class="empty-logs">No checking checks registered.</div>
+          <table class="logs-table" *ngIf="checks().length > 0">
+            <thead>
+              <tr>
+                <th>Checked At</th>
+                <th>Movie</th>
+                <th>Status</th>
+                <th>Log Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let check of checks() | slice:0:15" [ngClass]="check.status.toLowerCase()">
+                <td class="time-col">{{ check.checkedAt | date:'mediumTime' }}</td>
+                <td class="movie-col">{{ check.movieName || 'Tracking #' + check.trackingId }}</td>
+                <td>
+                  <span class="log-badge" [ngClass]="check.status.toLowerCase()">{{ check.status }}</span>
+                </td>
+                <td class="msg-col" [title]="check.errorMessage || check.message || ''">
+                  {{ check.errorMessage || check.message }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Notification logs tab -->
+        <div *ngIf="activeTab() === 'notifications'" class="logs-pane">
+          <div *ngIf="notifications().length === 0" class="empty-logs">No notifications sent yet.</div>
+          <table class="logs-table" *ngIf="notifications().length > 0">
+            <thead>
+              <tr>
+                <th>Sent At</th>
+                <th>Movie</th>
+                <th>Status</th>
+                <th>Log Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of notifications() | slice:0:15" [ngClass]="log.status.toLowerCase()">
+                <td class="time-col">{{ log.sentAt | date:'mediumTime' }}</td>
+                <td class="movie-col">{{ log.movieName }}</td>
+                <td>
+                  <span class="log-badge" [ngClass]="log.status.toLowerCase()">{{ log.status }}</span>
+                </td>
+                <td class="msg-col" [title]="log.errorMessage || log.message || ''">
+                  {{ log.errorMessage || log.message }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Preferences Modal Overlay -->
+  <div class="modal-overlay" *ngIf="isModalOpen()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>{{ isEditing() ? 'Edit Preference' : 'Add Movie Preference' }}</h3>
+        <button class="btn-close-modal" (click)="closeModal()">×</button>
+      </div>
+      
+      <div class="modal-body">
+        <form (ngSubmit)="saveTracking()" #movieForm="ngForm">
+          
+          <div class="form-group">
+            <label for="movieName">Movie Name *</label>
+            <input type="text" 
+                   id="movieName" 
+                   name="movieName"
+                   [(ngModel)]="formMovieName" 
+                   required
+                   placeholder="e.g. Gladiator 2, Coolie" 
+                   class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label for="location">Location *</label>
+            <input type="text" 
+                   id="location" 
+                   name="location"
+                   [(ngModel)]="formLocation" 
+                   required
+                   placeholder="e.g. Vijayawada, Vizag" 
+                   class="form-input">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="provider">Ticket Provider</label>
+              <select id="provider" 
+                      name="provider"
+                      [(ngModel)]="formProvider" 
+                      class="form-select">
+                <option value="BOOKMYSHOW">BookMyShow</option>
+                <option value="DISTRICT">District</option>
+              </select>
+            </div>
+            
+            <div class="form-group flex-1">
+              <label for="interval">Check Interval (seconds)</label>
+              <input type="number" 
+                     id="interval" 
+                     name="interval"
+                     [(ngModel)]="formInterval" 
+                     min="30"
+                     class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="theatre">Preferred Theatre (Optional)</label>
+            <input type="text" 
+                   id="theatre" 
+                   name="theatre"
+                   [(ngModel)]="formTheatre" 
+                   placeholder="e.g. PVP Square, Inox G3" 
+                   class="form-input">
+          </div>
+
+          <div class="form-row">
+
+
+            <div class="form-group flex-1">
+              <label for="showTime">Preferred Showtime (Optional)</label>
+              <input type="text" 
+                     id="showTime" 
+                     name="showTime"
+                     [(ngModel)]="formShowTime" 
+                     placeholder="e.g. Evening, 6:30 PM" 
+                     class="form-input">
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="seats">Preferred Seats (Optional)</label>
+              <input type="text" 
+                     id="seats" 
+                     name="seats"
+                     [(ngModel)]="formSeats" 
+                     placeholder="e.g. F7, F8 or Middle Row" 
+                     class="form-input">
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" (click)="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">{{ isEditing() ? 'Save Changes' : 'Start Monitoring' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Modal Overlay -->
+  <div class="modal-overlay" *ngIf="isProfileModalOpen()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>👤 Edit User Profile & Alert Settings</h3>
+        <button class="btn-close-modal" (click)="closeProfileModal()">×</button>
+      </div>
+      
+      <div class="modal-body">
+        <form (ngSubmit)="saveProfile()">
+          <div class="form-group">
+            <label for="profileName">Name</label>
+            <input type="text" 
+                   id="profileName" 
+                   name="authName"
+                   [(ngModel)]="authName" 
+                   required
+                   class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label for="profileTelegram">Telegram Chat ID</label>
+            <input type="text" 
+                   id="profileTelegram" 
+                   name="authTelegramId"
+                   [(ngModel)]="authTelegramId" 
+                   placeholder="e.g. 123456789"
+                   class="form-input">
+            <small class="form-help">Ensure you have started a chat with your Telegram Bot first so it has permission to send you direct alerts.</small>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" (click)="closeProfileModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Profile Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  </ng-container>
+
+  <!-- Login/Register View Template -->
+  <ng-template #loginView>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">🍿</span>
+        <h1>Movie Ticket Monitoring Agent</h1>
+      </div>
+    </header>
+
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab" [class.active]="!isRegisterMode()" (click)="isRegisterMode.set(false)">Sign In</button>
+          <button class="auth-tab" [class.active]="isRegisterMode()" (click)="isRegisterMode.set(true)">Sign Up</button>
+        </div>
+
+        <div class="auth-body">
+          <form *ngIf="!isRegisterMode()" (ngSubmit)="login()">
+            <h3>Sign In to Monitor Tickets</h3>
+            <div class="form-group">
+              <label for="loginEmail">Email Address</label>
+              <input type="email" id="loginEmail" name="authEmail" [(ngModel)]="authEmail" required placeholder="name@email.com" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" name="authPassword" [(ngModel)]="authPassword" required placeholder="••••••" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+          </form>
+
+          <form *ngIf="isRegisterMode()" (ngSubmit)="register()">
+            <h3>Create a New Account</h3>
+            <div class="form-group">
+              <label for="regName">Your Name</label>
+              <input type="text" id="regName" name="authName" [(ngModel)]="authName" required placeholder="John Doe" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" name="authEmail" [(ngModel)]="authEmail" required placeholder="name@email.com" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Password (min. 6 characters)</label>
+              <input type="password" id="regPassword" name="authPassword" [(ngModel)]="authPassword" required placeholder="••••••" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="regTelegram">Telegram Chat ID (Optional)</label>
+              <input type="text" id="regTelegram" name="authTelegramId" [(ngModel)]="authTelegramId" placeholder="e.g. 123456789" class="form-input">
+              <small class="form-help">Enter your chat ID to receive immediate notifications when tickets open.</small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+</div>

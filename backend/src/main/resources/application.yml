@@ -3,8 +3,8 @@ spring:
     name: movie-ticket-monitoring-agent
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/movie_ticket_monitoring?createDatabaseIfNotExist=true}
-    username: root
-    password: oo00
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update
@@ -18,7 +18,14 @@ server:
 
 app:
   scheduler:
-    tracking-check-fixed-rate-ms: ${TRACKING_CHECK_FIXED_RATE_MS:60000}
+    tracking-check-fixed-rate-ms: ${TRACKING_CHECK_FIXED_RATE_MS:30000}
+    retry-interval-seconds: ${RETRY_INTERVAL_SECONDS:30}
+    max-retries: ${MAX_RETRIES:3}
   playwright:
     headless: ${PLAYWRIGHT_HEADLESS:true}
     timeout-ms: ${PLAYWRIGHT_TIMEOUT_MS:15000}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    chat-id: ${TELEGRAM_CHAT_ID:}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Movie Ticket Monitor</string>
+    <string name="title_activity_main">Movie Ticket Monitor</string>
+    <string name="package_name">com.adity.movietickets</string>
+    <string name="custom_url_scheme">com.adity.movietickets</string>
+</resources>

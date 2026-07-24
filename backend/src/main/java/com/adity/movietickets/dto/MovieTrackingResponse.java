@@ -18,7 +18,9 @@ public record MovieTrackingResponse(
         LocalDateTime lastCheckedAt,
         String lastError,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        Integer checkIntervalSeconds,
+        Integer consecutiveFailures
 ) {
 
     public static MovieTrackingResponse from(MovieTracking tracking) {
@@ -35,7 +37,9 @@ public record MovieTrackingResponse(
                 tracking.getLastCheckedAt(),
                 tracking.getLastError(),
                 tracking.getCreatedAt(),
-                tracking.getUpdatedAt()
+                tracking.getUpdatedAt(),
+                tracking.getCheckIntervalSeconds(),
+                tracking.getConsecutiveFailures()
         );
     }
 }

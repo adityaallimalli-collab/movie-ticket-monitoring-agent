@@ -8,5 +8,7 @@ public interface NotificationLogRepository extends JpaRepository<NotificationLog
 
     List<NotificationLog> findByTrackingIdOrderBySentAtDesc(Long trackingId);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
     void deleteByTrackingId(Long trackingId);
 }

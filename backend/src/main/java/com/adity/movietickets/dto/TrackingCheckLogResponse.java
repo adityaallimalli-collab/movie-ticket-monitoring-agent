@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 public record TrackingCheckLogResponse(
         Long id,
         Long trackingId,
+        String movieName,
         LocalDateTime checkedAt,
         TrackingCheckStatus status,
         String bookingUrl,
@@ -18,6 +19,7 @@ public record TrackingCheckLogResponse(
         return new TrackingCheckLogResponse(
                 checkLog.getId(),
                 checkLog.getTracking().getId(),
+                checkLog.getTracking().getMovieName(),
                 checkLog.getCheckedAt(),
                 checkLog.getStatus(),
                 checkLog.getBookingUrl(),
