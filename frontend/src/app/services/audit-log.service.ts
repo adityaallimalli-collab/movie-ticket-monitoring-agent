@@ -29,7 +29,7 @@ export interface TrackingCheckLogResponse {
 export class AuditLogService {
   private http = inject(HttpClient);
 
-  private readonly PRODUCTION_BACKEND_URL = 'https://movie-ticket-backend.onrender.com';
+  private readonly PRODUCTION_BACKEND_URL = 'https://movie-ticket-backend-pw01.onrender.com';
 
   private getApiBaseUrl(): string {
     const saved = localStorage.getItem('api_base_url');

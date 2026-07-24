@@ -33,7 +33,7 @@ export class AuthService {
     }
   }
 
-  private readonly PRODUCTION_BACKEND_URL = 'https://movie-ticket-backend.onrender.com';
+  private readonly PRODUCTION_BACKEND_URL = 'https://movie-ticket-backend-pw01.onrender.com';
 
   getApiBaseUrl(): string {
     const saved = localStorage.getItem('api_base_url');
