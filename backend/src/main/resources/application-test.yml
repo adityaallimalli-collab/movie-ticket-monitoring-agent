@@ -15,4 +15,4 @@ app:
     max-retries: 3
   playwright:
     headless: true
-    timeout-ms: 15000
+    timeout-ms: 30000
