@@ -11,10 +11,10 @@ WORKDIR /app
 COPY --from=build /app/target/movie-ticket-monitoring-agent-0.0.1-SNAPSHOT.jar app.jar
 
 # Expose port
-EXPOSE 8080
+EXPOSE 7860
 
-# Configure JVM memory limits for 512MB RAM free tier
-ENV JAVA_OPTS="-Xmx192m -Xms192m -XX:+UseSerialGC"
+# Configure JVM memory limits for 16GB RAM environment
+ENV JAVA_OPTS="-Xmx2g -Xms512m"
 
 # Run the app
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
